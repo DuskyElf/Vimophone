@@ -2,24 +2,29 @@
   description = "Dev shell for Vimophone";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
   };
 
-  outputs = { self, nixpkgs, flake-utils }: flake-utils.lib.eachDefaultSystem (system:
+  outputs = { self, nixpkgs }:
     let
-      pkgs = import nixpkgs { inherit system; };
+      systems = nixpkgs.lib.systems.flakeExposed;
     in
     {
-      devShells.default = pkgs.mkShell {
-        buildInputs = with pkgs; [
-          nodejs
-          prettierd
-          tailwindcss-language-server
-          typescript-language-server
-          vscode-langservers-extracted
-        ];
-      };
-    }
-  );
+      devShells = nixpkgs.lib.genAttrs systems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShell {
+            buildInputs = with pkgs; [
+              nodejs
+              prettierd
+              tailwindcss-language-server
+              typescript-language-server
+              vscode-langservers-extracted
+            ];
+          };
+        }
+      );
+    };
 }
