@@ -1,7 +1,7 @@
 {
-  "name": "segfault-club.github.io",
+  "name": "vimophone",
   "version": "0.0.0",
-  "description": "The landing page for Segfault Club, a programming community.",
+  "description": "A Vim ideology based musical instrument",
   "type": "module",
   "scripts": {
     "dev": "vite",
