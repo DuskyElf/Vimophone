@@ -7,8 +7,8 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
-    "types": ["vite/client"],
+    "jsxImportSource": "@solidjs/web",
+    "types": ["vite/client", "node"],
     "noEmit": true,
     "isolatedModules": true
   }

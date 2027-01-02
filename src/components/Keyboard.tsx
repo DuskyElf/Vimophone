@@ -1,12 +1,11 @@
-import { For, onMount, onCleanup } from "solid-js";
-import { SetStoreFunction } from "solid-js/store";
+import { For, onSettled, type StoreSetter } from "solid-js";
 
 export type Key = (typeof layout)[number][number] | " ";
 export type KeyStates = Partial<Record<Key, "pressed" | "released">>;
 
 interface KeyboardProps {
   keyStates?: KeyStates;
-  setKeyStates?: SetStoreFunction<KeyStates>;
+  setKeyStates?: StoreSetter<KeyStates>;
 }
 
 const layout = [
@@ -22,7 +21,7 @@ export default function Keyboard(props: KeyboardProps) {
 
   let beingClicked: Set<HTMLButtonElement> = new Set();
 
-  onMount(() => {
+  onSettled(() => {
     const mouseDownHandler = (e: MouseEvent) => {
       // only respond to left mouse button
       if (e.button !== 0) return;
@@ -41,7 +40,9 @@ export default function Keyboard(props: KeyboardProps) {
 
       e.preventDefault();
       beingClicked.add(target);
-      props.setKeyStates?.(key, "pressed");
+      props.setKeyStates?.((state) => {
+        state[key] = "pressed";
+      });
     };
     const mouseUpHandler = (_: MouseEvent) => {
       beingClicked.forEach((button) => {
@@ -49,7 +50,9 @@ export default function Keyboard(props: KeyboardProps) {
         if (button === spaceKey) key = " " as Key;
         else key = button.innerText.toUpperCase() as Key;
 
-        props.setKeyStates?.(key, "released");
+        props.setKeyStates?.((state) => {
+          state[key] = "released";
+        });
       });
       beingClicked.clear();
     };
@@ -57,10 +60,10 @@ export default function Keyboard(props: KeyboardProps) {
     container?.addEventListener("mousedown", mouseDownHandler);
     window.addEventListener("mouseup", mouseUpHandler);
 
-    onCleanup(() => {
+    return () => {
       container?.removeEventListener("mousedown", mouseDownHandler);
       window.removeEventListener("mouseup", mouseUpHandler);
-    });
+    };
   });
 
   return (
@@ -74,19 +77,22 @@ export default function Keyboard(props: KeyboardProps) {
                   ref={(el) => {
                     keys.add(el);
                   }}
-                  class={
-                    "m-0.5 cursor-pointer rounded-2xl bg-neutral-800 px-4 py-3 text-center text-xl transition select-none active:bg-violet-100 active:text-neutral-800"
-                  }
-                  classList={{
-                    "opacity-20": !props.keyStates?.[key.toUpperCase() as Key],
-                    "bg-violet-100":
-                      props.keyStates?.[key.toUpperCase() as Key] === "pressed",
-                    "text-neutral-800":
-                      props.keyStates?.[key.toUpperCase() as Key] === "pressed",
-                    "hover:bg-neutral-700":
-                      props.keyStates?.[key.toUpperCase() as Key] ===
-                      "released",
-                  }}
+                  class={[
+                    "m-0.5 cursor-pointer rounded-2xl bg-neutral-800 px-4 py-3 text-center text-xl transition select-none active:bg-violet-100 active:text-neutral-800",
+                    {
+                      "opacity-20":
+                        !props.keyStates?.[key.toUpperCase() as Key],
+                      "bg-violet-100":
+                        props.keyStates?.[key.toUpperCase() as Key] ===
+                        "pressed",
+                      "text-neutral-800":
+                        props.keyStates?.[key.toUpperCase() as Key] ===
+                        "pressed",
+                      "hover:bg-neutral-700":
+                        props.keyStates?.[key.toUpperCase() as Key] ===
+                        "released",
+                    },
+                  ]}
                 >
                   {key}
                 </button>
@@ -98,15 +104,15 @@ export default function Keyboard(props: KeyboardProps) {
       <div class="flex justify-center">
         <button
           ref={spaceKey}
-          class={
-            "m-0.5 cursor-pointer rounded-2xl bg-neutral-800 px-30 py-4 text-center transition select-none active:bg-violet-100 active:text-neutral-800"
-          }
-          classList={{
-            "opacity-20": !props.keyStates?.[" "],
-            "bg-violet-100": props.keyStates?.[" "] === "pressed",
-            "text-neutral-800": props.keyStates?.[" "] === "pressed",
-            "hover:bg-neutral-700": props.keyStates?.[" "] === "released",
-          }}
+          class={[
+            "m-0.5 cursor-pointer rounded-2xl bg-neutral-800 px-30 py-4 text-center transition select-none active:bg-violet-100 active:text-neutral-800",
+            {
+              "opacity-20": !props.keyStates?.[" "],
+              "bg-violet-100": props.keyStates?.[" "] === "pressed",
+              "text-neutral-800": props.keyStates?.[" "] === "pressed",
+              "hover:bg-neutral-700": props.keyStates?.[" "] === "released",
+            },
+          ]}
         >
           &nbsp;
         </button>
